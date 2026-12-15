@@ -102,9 +102,9 @@ class MainActivity : AppCompatActivity() {
             useWideViewPort = true
             loadWithOverviewMode = true
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            userAgentString = userAgentString.replace("; wv", "")
+            userAgentString = userAgentString.orEmpty().replace("; wv", "")
         }
-        SnaglyApp.userAgent = webView.settings.userAgentString
+        SnaglyApp.userAgent = webView.settings.userAgentString.orEmpty().ifBlank { SnaglyApp.userAgent }
 
         webView.addJavascriptInterface(jsBridge, "SnaglyBridge")
         webView.webChromeClient = chromeClient

@@ -14,6 +14,7 @@ import android.webkit.WebViewClient
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicReference
 
 object HeadlessSniffer {
 
@@ -33,7 +34,7 @@ object HeadlessSniffer {
         mainHandler.post {
             var finished = false
             val startedAt = System.currentTimeMillis()
-            @Volatile var currentDocUrl = targetUrl
+            val currentDocUrl = AtomicReference(targetUrl)
             var settleRunnable: Runnable? = null
 
             val webView = WebView(context.applicationContext)
@@ -223,7 +224,7 @@ object HeadlessSniffer {
 
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     if (url != null && url.startsWith("http")) {
-                        currentDocUrl = url
+                        currentDocUrl.set(url)
                     }
                     if (earlyHook.isNotBlank()) view?.evaluateJavascript(earlyHook, null)
                 }
@@ -243,7 +244,7 @@ object HeadlessSniffer {
                         val hdrs = request?.requestHeaders
                         val rawRef = hdrs?.get("Referer") ?: hdrs?.get("referer") ?: ""
                         val rawOrg = hdrs?.get("Origin") ?: hdrs?.get("origin") ?: ""
-                        val ref = rawRef.ifBlank { currentDocUrl }
+                        val ref = rawRef.ifBlank { currentDocUrl.get() }
                         val c = StreamRegistry.classifyUrl(reqUrl)
                         if (c != null) {
                             observed.add(

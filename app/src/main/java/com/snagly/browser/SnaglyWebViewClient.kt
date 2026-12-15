@@ -2,7 +2,6 @@ package com.snagly.browser
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.webkit.WebResourceRequest
@@ -56,26 +55,26 @@ class SnaglyWebViewClient(
         )
     }
 
-    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-        val url = request.url?.toString().orEmpty()
+    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+        val url = request?.url?.toString().orEmpty()
         return !(url.startsWith("http://") || url.startsWith("https://") || url == "about:blank")
     }
 
-    override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
         super.onPageStarted(view, url, favicon)
-        if (url.startsWith("http")) {
+        if (!url.isNullOrBlank() && url.startsWith("http")) {
             currentMainUrl = url
             StreamRegistry.clearPage(url)
             onUrlChanged(url)
             if (earlyHookJs.isNotBlank()) {
-                view.evaluateJavascript(earlyHookJs, null)
+                view?.evaluateJavascript(earlyHookJs, null)
             }
         }
     }
 
-    override fun onPageFinished(view: WebView, url: String) {
+    override fun onPageFinished(view: WebView?, url: String?) {
         super.onPageFinished(view, url)
-        if (url.startsWith("http")) {
+        if (view != null && !url.isNullOrBlank() && url.startsWith("http")) {
             currentMainUrl = url
             onUrlChanged(url)
             injectSnaglyBundle(view, onBulkUiSync())
@@ -83,14 +82,14 @@ class SnaglyWebViewClient(
     }
 
     override fun shouldInterceptRequest(
-        view: WebView,
-        request: WebResourceRequest
+        view: WebView?,
+        request: WebResourceRequest?
     ): WebResourceResponse? {
-        val reqUrl = request.url?.toString().orEmpty()
+        val reqUrl = request?.url?.toString().orEmpty()
         if (reqUrl.startsWith("http")) {
-            val headers = request.requestHeaders
-            val rawRef = headers["Referer"] ?: headers["referer"] ?: ""
-            val rawOrg = headers["Origin"] ?: headers["origin"] ?: ""
+            val headers = request?.requestHeaders
+            val rawRef = headers?.get("Referer") ?: headers?.get("referer") ?: ""
+            val rawOrg = headers?.get("Origin") ?: headers?.get("origin") ?: ""
             val referer = rawRef.ifBlank { currentMainUrl }
             val origin = rawOrg
             val classified = StreamRegistry.classifyUrl(reqUrl)
@@ -106,7 +105,7 @@ class SnaglyWebViewClient(
                         docUrl = referer.ifBlank { currentMainUrl }
                     )
                 )
-                notifyStreamsUpdatedSoon(view)
+                if (view != null) notifyStreamsUpdatedSoon(view)
             } else if ((rawRef.isNotBlank() || rawOrg.isNotBlank()) &&
                 Regex("\\.(m3u8|mpd|mp4|m4v|webm|mov|mkv|ts|m4s|key)(\\?|#|$)", RegexOption.IGNORE_CASE).containsMatchIn(reqUrl)
             ) {
