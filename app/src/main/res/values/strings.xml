@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Snagly Browser</string>
+    <string name="url_hint">Search or enter URL</string>
+    <string name="btn_bulk">Bulk</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_forward">Forward</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_downloads">Downloads</string>
+    <string name="downloads_title">Downloads (Downloads/Snagly)</string>
+    <string name="clear_done">Clear Finished</string>
+    <string name="downloads_empty">No video downloads yet. Tap Download on a video card or toggle Bulk mode.</string>
+</resources>

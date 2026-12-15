@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SnaglyBrowser" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/snagly_accent</item>
+        <item name="colorSurface">@color/snagly_surface</item>
+        <item name="android:windowBackground">@color/snagly_bg</item>
+        <item name="android:statusBarColor">@color/snagly_surface</item>
+        <item name="android:navigationBarColor">@color/snagly_bg</item>
+    </style>
+</resources>
